@@ -1,6 +1,7 @@
 import React from 'react';
 import { StructuredRecordsOutput } from '@/components/shellfolio/terminal/StructuredRecordsOutput';
 import { ProjectsOutput } from '@/components/shellfolio/terminal/ProjectsOutput';
+import { GithubOutput } from '@/components/shellfolio/terminal/GithubOutput';
 import { HELP_MENU, HELP_MENU_ORDER } from '@/lib/terminal/commands/help-menu';
 import {
     aboutAsRecords,
@@ -32,6 +33,8 @@ export const Help = () => (
 export const About = () => <StructuredRecordsOutput records={aboutAsRecords()} />;
 
 export const Projects = () => <ProjectsOutput projects={portfolioProjects} />;
+
+export const Github = () => <GithubOutput />;
 
 export const Education = () => <StructuredRecordsOutput records={educationAsRecords()} />;
 

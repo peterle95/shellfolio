@@ -20,7 +20,7 @@ export const QuickActions = () => {
                         color: cmd === 'projects' ? 'var(--terminal-header)' : 'var(--terminal-fg)'
                     }}
                 >
-                    {cmd}
+                    {cmd === 'github' ? 'GitHub' : cmd}
                 </button>
             ))}
         </div>

@@ -2,6 +2,7 @@
 export const HELP_MENU_ORDER = [
     'about',
     'projects',
+    'github',
     'education',
     'work',
     'cv',
@@ -14,6 +15,7 @@ export const HELP_MENU_ORDER = [
 export const HELP_MENU: Record<(typeof HELP_MENU_ORDER)[number], string> = {
     about: 'Learn more about me.',
     projects: 'View my recent projects.',
+    github: 'Show my GitHub contribution skyline.',
     education: 'Display my education history.',
     work: 'Show my work experience.',
     cv: 'Get a copy of my cv.',

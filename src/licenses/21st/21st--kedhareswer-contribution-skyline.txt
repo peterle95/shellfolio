@@ -1,0 +1,6 @@
+Contribution Skyline
+Author: Kedhareswer Naidu
+Source: https://github.com/Kedhareswer/21stdev-my-components/blob/b7c50048d3984915cd8e3d1a10bf4c489c97852c/components/contribution-skyline/contribution-skyline.tsx
+Discovery: https://21st.dev/@kedhareswer/components/contribution-skyline
+
+Distributed under the separate redistribution permission confirmed by the PODIE operator on 2026-10-01. Original files and comments are retained in originals/. Import paths are scoped for independent installation; the authored demo is included. Third-party assets retain their authors' rights.

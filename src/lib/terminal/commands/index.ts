@@ -21,6 +21,7 @@ const lazyCommand = (
 
 const aboutCommand = lazyCommand('about', async () => (await import('./about')).aboutCommand);
 const projectsCommand = lazyCommand('projects', async () => (await import('./projects')).projectsCommand, ['portfolio']);
+const githubCommand = lazyCommand('github', async () => (await import('./github')).githubCommand, ['gh']);
 const educationCommand = lazyCommand('education', async () => (await import('./education')).educationCommand);
 const workCommand = lazyCommand('work', async () => (await import('./work')).workCommand, ['experience', 'jobs']);
 const cvCommand = lazyCommand('cv', async () => (await import('./cv')).cvCommand, ['resume']);
@@ -36,6 +37,7 @@ export const predefinedCommands = [
     pwdCommand,
     aboutCommand,
     projectsCommand,
+    githubCommand,
     educationCommand,
     workCommand,
     cvCommand,
