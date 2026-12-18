@@ -7,10 +7,11 @@ export const TerminalViewport = ({
 }: { 
     children: React.ReactNode 
 }) => {
-    const { history, registry } = useTerminal();
+    const { history, registry, githubStage } = useTerminal();
     const scrollViewportRef = useRef<HTMLDivElement>(null);
 
     // Start a long showcase at its first card, not at the prompt below all seven.
+    // The GitHub skyline gets the same treatment when its reveal stage mounts it.
     useEffect(() => {
         if (scrollViewportRef.current) {
             const el = scrollViewportRef.current;
@@ -18,13 +19,15 @@ export const TerminalViewport = ({
             const command = CommandParser.parse(latest?.command || '');
             const entries = el.querySelectorAll<HTMLElement>('[data-terminal-entry]');
             const entry = entries[entries.length - 1];
-            if (registry.get(command.name)?.name === 'projects' && React.isValidElement(latest?.output) && entry) {
+            const resolved = registry.get(command.name)?.name;
+            const alignTop = resolved === 'projects' || (resolved === 'github' && githubStage === 'reveal');
+            if (alignTop && React.isValidElement(latest?.output) && entry) {
                 el.scrollTop += entry.getBoundingClientRect().top - el.getBoundingClientRect().top;
             } else {
                 el.scrollTop = el.scrollHeight;
             }
         }
-    }, [history, registry]);
+    }, [history, registry, githubStage]);
 
     return (
         <div

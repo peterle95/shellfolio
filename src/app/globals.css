@@ -94,6 +94,31 @@
     display: none;
   }
 
+  /* GitHub entrance, stage 1: dock Privacy policy beside Privacy & Security
+     (bottom-left, 12px gap after its ~156px button = ~180px from the left
+     edge). The nav stays right-anchored, so translateX compensates the
+     viewport, its own width (100%), and the right offset (12px; 24px at sm). */
+  body:has([data-github-phase="privacy"]) [data-legal-links],
+  body:has([data-github-phase="expand"]) [data-legal-links],
+  body:has([data-github-phase="reveal"]) [data-legal-links] {
+    transform: translateX(calc(100% - 100vw + 192px));
+  }
+  @media (min-width: 640px) {
+    body:has([data-github-phase="privacy"]) [data-legal-links],
+    body:has([data-github-phase="expand"]) [data-legal-links],
+    body:has([data-github-phase="reveal"]) [data-legal-links] {
+      transform: translateX(calc(100% - 100vw + 204px));
+    }
+
+    /* Expanded terminal is a bit taller: reclaim half the page's sm padding
+       (the expanded height grows by the same 2rem in PortfolioLayout). */
+    body:has([data-projects-open="true"]) main,
+    body:has([data-github-phase="expand"]) main,
+    body:has([data-github-phase="reveal"]) main {
+      padding: 1rem;
+    }
+  }
+
   .terminal-scrollbar-none::-webkit-scrollbar {
     display: none;
   }

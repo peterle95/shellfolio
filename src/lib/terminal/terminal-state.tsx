@@ -18,11 +18,30 @@ const registryInstance = new CommandRegistry();
 predefinedCommands.forEach(cmd => registryInstance.register(cmd));
 const autocompleteInstance = new AutocompleteEngine(registryInstance);
 
+/** Staged GitHub entrance: dock the privacy link, grow taller, reveal the skyline. */
+export type GithubStage = 'idle' | 'privacy' | 'expand' | 'reveal';
+
+const GITHUB_PRIVACY_MS = 300;
+const GITHUB_EXPAND_MS = 450;
+
+function waitMs(ms: number): Promise<void> {
+    return new Promise(resolve => {
+        if (!ms || (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+            resolve();
+            return;
+        }
+        setTimeout(resolve, ms);
+    });
+}
+
 interface TerminalProviderState {
     cwd: string;
     setCwd: (path: string) => void;
     history: HistoryItem[];
     activeSection: string | null;
+    githubStage: GithubStage;
+    /** Incremented per github run; a GithubOutput gates its reveal on the run it mounted in. */
+    githubRunId: number;
     activeProjectVideo: string | null;
     playProjectVideo: (id: string) => void;
     pushHistory: (entry: Omit<HistoryItem, 'id' | 'timestamp'>) => void;
@@ -50,6 +69,9 @@ export const TerminalProvider = ({ children }: { children: ReactNode }) => {
     const commandQueue = useRef<Promise<void>>(Promise.resolve());
     const [history, setHistory] = useState<HistoryItem[]>([]);
     const [activeSection, setActiveSection] = useState<string | null>(null);
+    const [githubStage, setGithubStage] = useState<GithubStage>('idle');
+    const [githubRunId, setGithubRunId] = useState(0);
+    const githubSeqRef = useRef(0);
     const [activeProjectVideo, setActiveProjectVideo] = useState<string | null>(null);
 
     const setCwd = useCallback((path: string) => {
@@ -63,7 +85,12 @@ export const TerminalProvider = ({ children }: { children: ReactNode }) => {
         }
     }, []);
 
+    // Drop any pending GitHub entrance step when the provider unmounts.
+    useEffect(() => () => { githubSeqRef.current += 1; }, []);
+
     const clearHistory = useCallback(() => {
+        githubSeqRef.current += 1;
+        setGithubStage('idle');
         setActiveSection(null);
         setActiveProjectVideo(null);
         if (historyStoreInstance) {
@@ -99,11 +126,35 @@ export const TerminalProvider = ({ children }: { children: ReactNode }) => {
                 autocomplete: autocompleteInstance
             };
 
-            const output = await registryInstance.execute(parsed, ctx);
             const section = registryInstance.get(parsed.name)?.name;
+            if (section === 'github') {
+                // Sequential entrance: (1) privacy link docks left, (2) terminal
+                // grows taller, (3) the skyline is revealed. The output mounts
+                // right away so its data fetch overlaps stages 1-2.
+                const seq = ++githubSeqRef.current;
+                setGithubRunId(seq);
+                setGithubStage('privacy');
+                setActiveProjectVideo(null);
+                const output = await registryInstance.execute(parsed, ctx);
+                pushHistory({ command: cmdStr, output });
+                if (historyStoreInstance) {
+                    historyStoreInstance.resetNavigation();
+                }
+                await waitMs(GITHUB_PRIVACY_MS);
+                if (githubSeqRef.current !== seq) return;
+                setGithubStage('expand');
+                setActiveSection('github');
+                await waitMs(GITHUB_EXPAND_MS);
+                if (githubSeqRef.current !== seq) return;
+                setGithubStage('reveal');
+                return;
+            }
+
+            const output = await registryInstance.execute(parsed, ctx);
             if (section && section in HELP_MENU && React.isValidElement(output)) {
                 setActiveProjectVideo(null);
                 setActiveSection(section);
+                setGithubStage('idle');
             }
             pushHistory({ command: cmdStr, output });
             if (historyStoreInstance) {
@@ -120,6 +171,8 @@ export const TerminalProvider = ({ children }: { children: ReactNode }) => {
         setCwd,
         history,
         activeSection,
+        githubStage,
+        githubRunId,
         activeProjectVideo,
         playProjectVideo: setActiveProjectVideo,
         pushHistory,

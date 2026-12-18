@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import ContributionSkyline from '@/components/21st/kedhareswer-contribution-skyline/components/contribution-skyline';
 import type { ContributionDayData } from '@/lib/github/contributions';
+import { useTerminal } from '@/lib/terminal/terminal-state';
 import { OutputLink, OutputWarning } from './CommandOutput';
 
 type LoadState =
@@ -37,6 +38,11 @@ function isContributionDay(value: unknown): value is ContributionDayData {
  */
 export const GithubOutput = () => {
     const [state, setState] = useState<LoadState>({ kind: 'loading' });
+    // Stage 3 gate: the instance created by the current github run waits for
+    // 'reveal'; older instances (and ones restored from history) show at once.
+    const { githubStage, githubRunId } = useTerminal();
+    const [mountedRun] = useState(() => githubRunId);
+    const revealed = mountedRun !== githubRunId || githubStage === 'reveal' || githubStage === 'idle';
 
     useEffect(() => {
         const controller = new AbortController();
@@ -88,16 +94,17 @@ export const GithubOutput = () => {
             )}
 
             <div className="github-skyline-theme w-full min-w-0" aria-busy={state.kind === 'loading'}>
-                {state.kind === 'loading' ? (
+                {state.kind === 'loading' || !revealed ? (
                     <div
-                        className="flex h-[280px] items-center justify-center rounded-xl border text-sm opacity-70 motion-reduce:animate-none animate-pulse"
+                        className={`flex h-[280px] items-center justify-center rounded-xl border text-sm opacity-70 ${state.kind === 'loading' ? 'motion-reduce:animate-none animate-pulse' : ''}`}
                         style={{ borderColor: 'var(--terminal-border)', backgroundColor: 'var(--terminal-header)' }}
                     >
-                        Loading contributions…
+                        {state.kind === 'loading' ? 'Loading contributions…' : ''}
                     </div>
                 ) : (
                     <ContributionSkyline
                         data={state.kind === 'live' ? state.data : undefined}
+                        duration={900}
                         palette="github"
                         profile={{ login, url: profileUrl }}
                     />
