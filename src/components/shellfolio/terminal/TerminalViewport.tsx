@@ -32,7 +32,7 @@ export const TerminalViewport = ({
             role="region"
             aria-label="Terminal history"
             tabIndex={0}
-            className="flex-1 h-full w-full overflow-y-auto overflow-x-hidden terminal-scrollbar-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--terminal-link)]"
+            className="flex-1 h-full min-h-0 w-full overflow-y-auto overflow-x-hidden overscroll-contain terminal-scrollbar-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--terminal-link)]"
             style={{
                 scrollbarWidth: 'none',
                 msOverflowStyle: 'none',
