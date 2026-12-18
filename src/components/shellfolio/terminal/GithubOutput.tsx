@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import ContributionSkyline from '@/components/21st/kedhareswer-contribution-skyline/components/contribution-skyline';
 import type { ContributionDayData } from '@/lib/github/contributions';
-import { OutputHeading, OutputLink, OutputText, OutputWarning } from './CommandOutput';
+import { OutputLink, OutputWarning } from './CommandOutput';
 
 type LoadState =
     | { kind: 'loading' }
@@ -78,13 +78,6 @@ export const GithubOutput = () => {
 
     return (
         <div className="w-full min-w-0">
-            <OutputHeading>GitHub contribution skyline</OutputHeading>
-            <OutputText>
-                Last year of contributions for{' '}
-                <OutputLink href={profileUrl}>@{login}</OutputLink>
-                {state.kind === 'live' ? ' — live data from GitHub.' : ' — toggle between the flat heat map and the 3D skyline.'}
-            </OutputText>
-
             {state.kind === 'fallback' && (
                 <OutputWarning>
                     {state.reason === 'not-configured'
@@ -106,16 +99,10 @@ export const GithubOutput = () => {
                     <ContributionSkyline
                         data={state.kind === 'live' ? state.data : undefined}
                         palette="github"
+                        profile={{ login, url: profileUrl }}
                     />
                 )}
             </div>
-
-            <p className="mt-3 text-xs opacity-60">
-                Contribution Skyline by{' '}
-                <OutputLink href="https://21st.dev/@kedhareswer/components/contribution-skyline">Kedhareswer Naidu</OutputLink>
-                {' '}via{' '}
-                <OutputLink href="https://podie.dev/components/21st--kedhareswer-contribution-skyline">PODIE</OutputLink>.
-            </p>
         </div>
     );
 };

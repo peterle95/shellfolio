@@ -271,6 +271,8 @@ export interface ContributionSkylineProps {
   palette?: PaletteInput
   /** Heading. Defaults to "{total} contributions in the last year". */
   title?: React.ReactNode
+  /** Optional profile link shown inside the card header. */
+  profile?: { login: string; url: string }
   /** Singular noun for a unit of activity. */
   unit?: string
   /** Plural noun. Defaults to `unit + "s"`. */
@@ -445,6 +447,7 @@ export default function ContributionSkyline({
   onViewChange,
   palette = "github",
   title,
+  profile,
   unit = "contribution",
   unitPlural,
   heightScale = 1,
@@ -1191,6 +1194,20 @@ export default function ContributionSkyline({
           {title ?? (
             <>
               <span className="font-semibold tabular-nums">{nf.format(stats.total)}</span> {noun(stats.total)} in the last year
+            </>
+          )}
+          {profile && (
+            <>
+              {" · "}
+              <a
+                href={profile.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline underline-offset-4 transition-opacity hover:opacity-80"
+                style={{ color: "var(--terminal-link, var(--color-foreground, #171717))" }}
+              >
+                @{profile.login}
+              </a>
             </>
           )}
         </h3>
