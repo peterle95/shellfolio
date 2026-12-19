@@ -5,6 +5,7 @@ import { PrivacyConsent } from '@/components/PrivacyConsent';
 import { Telemetry } from '@/components/Telemetry';
 import { LegalLinks } from '@/components/LegalLinks';
 import ClickSpark from '@/components/shellfolio/ClickSpark';
+import { SmoothCursor } from '@/components/ui/smooth-cursor';
 
 const sourceCodePro = Source_Code_Pro({
   subsets: ['latin'],
@@ -46,6 +47,7 @@ export default function RootLayout({
         >
           {children}
         </ClickSpark>
+        <SmoothCursor />
         <Telemetry />
         <PrivacyConsent />
         <LegalLinks />
