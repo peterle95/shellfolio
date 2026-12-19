@@ -952,6 +952,8 @@ const Lanyard = ({
     const canvas = renderer.domElement;
     canvas.className = 'block w-full h-full';
     canvas.setAttribute('aria-hidden', 'true');
+    // SmoothCursor hides itself over this canvas so the grab/grabbing hand it sets on hover/drag stays the only cursor.
+    canvas.dataset.nativeCursor = '';
     container.appendChild(canvas);
 
     const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
