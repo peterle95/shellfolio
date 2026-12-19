@@ -61,6 +61,7 @@ export default function Badge({ onReady, onFailure }: BadgeProps) {
         <div ref={hostRef} className="h-full w-full">
             <Lanyard
                 frontImage="/images/badge-portrait.webp"
+                backImage="/images/badge-back.webp"
                 imageFit="cover"
                 cardColor="#f4f4f4"
                 strapColor="#111111"
