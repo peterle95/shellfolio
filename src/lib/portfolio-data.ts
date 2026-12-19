@@ -273,9 +273,16 @@ export const educationHistory = [
     },
 ];
 
-export const workExperience = [
-    { company: 'InnoBee', role: 'Frontend Developer', period: '2025 - 2026' },
-    { company: 'Yellow Srl', role: 'Web Development Intern', period: '2024 - 2025' },
+export type WorkExperienceItem = {
+    company: string;
+    role: string;
+    period: string;
+};
+
+export const workExperience: WorkExperienceItem[] = [
+    { company: 'Annota.ai', role: 'Forward Deployed Engineer (Freelance)', period: 'Dec. 2026 – Present' },
+    { company: 'InnoBee', role: 'AI / Front-End Engineer', period: '2025 - 2026' },
+    { company: 'Yellow Srl', role: 'Web/AI Developer Internship', period: '2024 - 2025' },
     { company: 'Klarna', role: 'Business Development Associate', period: '2022 - 2023' },
     { company: 'Clark', role: 'Junior Partnership Marketing', period: '2021 - 2022' },
 ];
