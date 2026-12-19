@@ -39,6 +39,17 @@ const DefaultCursorSVG: FC = () => {
           strokeWidth={2.25825}
         />
       </g>
+      {/* Invisible marker at the arrow tip (SVG apex ~x25.5, y~3.5 with stroke).
+          ClickSpark reads its rendered rect so bursts land on the visible tip,
+          rotation/scale/spring-lag included. */}
+      <circle
+        data-smooth-cursor-tip=""
+        cx={25.46}
+        cy={3.5}
+        r={1}
+        fill="transparent"
+        aria-hidden="true"
+      />
       <defs>
         <filter
           id="filter0_d_91_7928"
@@ -216,6 +227,7 @@ export function SmoothCursor({
   return (
     <motion.div
       aria-hidden="true"
+      data-smooth-cursor-visible={isVisible ? "true" : "false"}
       style={{
         position: "fixed",
         left: cursorX,

@@ -418,10 +418,24 @@ const ClickSpark = forwardRef<ClickSparkHandle, ClickSparkProps>(
         if (!raf) raf = requestAnimationFrame(frame);
       };
 
+      // SmoothCursor centers its arrow on the hotspot, so bursting at the raw
+      // click point fires underneath the arrow body. When it's visible, burst
+      // at its rendered tip instead — the marker's rect already includes
+      // rotation, scale and spring lag. Hidden/absent (native-cursor zones,
+      // touch, custom cursor) falls back to the raw click point.
+      const renderedTip = () => {
+        const tip = document.querySelector('[data-smooth-cursor-tip]');
+        if (!tip || tip.closest('[data-smooth-cursor-visible="false"]')) return null;
+        const rect = tip.getBoundingClientRect();
+        if (!rect.width && !rect.height) return null;
+        return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+      };
+
       const onPointerDown = (event: PointerEvent) => {
         if (event.pointerType !== 'mouse' || event.button !== 0) return;
         lastPress = { time: performance.now(), x: event.clientX, y: event.clientY };
-        spawn(event.clientX, event.clientY);
+        const tip = renderedTip();
+        spawn(tip?.x ?? event.clientX, tip?.y ?? event.clientY);
       };
 
       const onClick = (event: MouseEvent) => {
@@ -435,7 +449,10 @@ const ClickSpark = forwardRef<ClickSparkHandle, ClickSparkProps>(
         const recent =
           performance.now() - lastPress.time < 700 &&
           Math.hypot(event.clientX - lastPress.x, event.clientY - lastPress.y) < 12;
-        if (!recent) spawn(event.clientX, event.clientY);
+        if (!recent) {
+          const tip = renderedTip();
+          spawn(tip?.x ?? event.clientX, tip?.y ?? event.clientY);
+        }
       };
 
       root.addEventListener('pointerdown', onPointerDown);
