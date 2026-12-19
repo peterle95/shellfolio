@@ -143,8 +143,15 @@
    custom cursor (Tailwind preflight sets buttons to `cursor: pointer`, and
    `cursor-pointer` utilities would otherwise override the body's `none`).
    Zones that need a specific native cursor — the badge's grab hand and text
-   entry — are exempt: SmoothCursor hides itself over them in JS. */
+   entry — are exempt: SmoothCursor hides itself over them in JS. The
+   inverse zones marked data-keep-smooth-cursor (the terminal prompt line)
+   keep the smooth cursor instead: suppress every native cursor inside them
+   (the prompt input's I-beam) for as long as the smooth cursor is active,
+   so the native cursor returns when it is not (touch / coarse pointers). */
 html[data-smooth-cursor='active']
   :is(a[href], button, [role='button'], [role='link'], summary, label[for], .cursor-pointer, canvas:not([data-native-cursor])) {
+  cursor: none !important;
+}
+html[data-smooth-cursor='active'] [data-keep-smooth-cursor] * {
   cursor: none !important;
 }

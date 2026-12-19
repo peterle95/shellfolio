@@ -156,13 +156,17 @@ export function SmoothCursor({
       // drag handles (e.g. the badge canvas, marked via data-native-cursor)
       // and text entry. Everywhere else the smooth cursor is the only one
       // (the stylesheet suppresses native pointer cursors on buttons/links).
+      // Zones marked data-keep-smooth-cursor (the terminal prompt line) are
+      // the exception: the smooth cursor stays over their text input, whose
+      // native cursor the stylesheet suppresses instead.
       const target = e.target instanceof Element ? e.target : null;
       const cursorType = target ? window.getComputedStyle(target).cursor : "";
       const inNativeZone =
-        cursorType === "grab" ||
-        cursorType === "grabbing" ||
-        cursorType === "text" ||
-        target?.closest("[data-native-cursor]") != null;
+        target?.closest("[data-keep-smooth-cursor]") == null &&
+        (cursorType === "grab" ||
+          cursorType === "grabbing" ||
+          cursorType === "text" ||
+          target?.closest("[data-native-cursor]") != null);
       setIsVisible(!inNativeZone);
 
       if (speed > 0.1) {
