@@ -4,6 +4,7 @@ import { Source_Code_Pro } from 'next/font/google';
 import { PrivacyConsent } from '@/components/PrivacyConsent';
 import { Telemetry } from '@/components/Telemetry';
 import { LegalLinks } from '@/components/LegalLinks';
+import ClickSpark from '@/components/shellfolio/ClickSpark';
 
 const sourceCodePro = Source_Code_Pro({
   subsets: ['latin'],
@@ -26,7 +27,25 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body className={`${sourceCodePro.variable} font-body antialiased`}>
-        {children} 
+        <ClickSpark
+          sparkColor="#fff"
+          shape="line"
+          easing="ease-in"
+          layer="front"
+          sparkCount={6}
+          sparkSize={11}
+          sparkWidth={2}
+          sparkRadius={28}
+          duration={900}
+          randomness={1}
+          gravity={0}
+          spread={360}
+          direction={0}
+          glow={0.2}
+          ring
+        >
+          {children}
+        </ClickSpark>
         <Telemetry />
         <PrivacyConsent />
         <LegalLinks />
