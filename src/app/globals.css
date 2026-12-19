@@ -138,3 +138,13 @@
       #5227ff;
   }
 }
+
+/* With SmoothCursor active, ordinary interactive elements show only the
+   custom cursor (Tailwind preflight sets buttons to `cursor: pointer`, and
+   `cursor-pointer` utilities would otherwise override the body's `none`).
+   Zones that need a specific native cursor — the badge's grab hand and text
+   entry — are exempt: SmoothCursor hides itself over them in JS. */
+html[data-smooth-cursor='active']
+  :is(a[href], button, [role='button'], [role='link'], summary, label[for], .cursor-pointer, canvas:not([data-native-cursor])) {
+  cursor: none !important;
+}

@@ -91,6 +91,7 @@ export function SmoothCursor({
 }: SmoothCursorProps) {
   const [, setIsMoving] = useState(false);
   const [hasMoved, setHasMoved] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
   const lastMousePos = useRef<Position>({ x: 0, y: 0 });
   const velocity = useRef<Position>({ x: 0, y: 0 });
   const lastUpdateTime = useRef(0);
@@ -140,6 +141,19 @@ export function SmoothCursor({
       cursorY.set(currentPos.y);
       setHasMoved(true);
 
+      // Keep the native cursor alone where it carries meaning: grab/grabbing
+      // drag handles (e.g. the badge canvas, marked via data-native-cursor)
+      // and text entry. Everywhere else the smooth cursor is the only one
+      // (the stylesheet suppresses native pointer cursors on buttons/links).
+      const target = e.target instanceof Element ? e.target : null;
+      const cursorType = target ? window.getComputedStyle(target).cursor : "";
+      const inNativeZone =
+        cursorType === "grab" ||
+        cursorType === "grabbing" ||
+        cursorType === "text" ||
+        target?.closest("[data-native-cursor]") != null;
+      setIsVisible(!inNativeZone);
+
       if (speed > 0.1) {
         const currentAngle =
           Math.atan2(velocity.current.y, velocity.current.x) * (180 / Math.PI) +
@@ -174,13 +188,24 @@ export function SmoothCursor({
       });
     };
 
+    const hideOnLeave = () => setIsVisible(false);
+    const hideOnMouseOut = (e: MouseEvent) => {
+      if (!e.relatedTarget) hideOnLeave();
+    };
+
     if (!window.matchMedia("(pointer: fine)").matches) return;
 
+    document.documentElement.dataset.smoothCursor = "active";
     document.body.style.cursor = "none";
     window.addEventListener("mousemove", throttledMouseMove);
+    document.documentElement.addEventListener("mouseleave", hideOnLeave);
+    document.addEventListener("mouseout", hideOnMouseOut);
 
     return () => {
       window.removeEventListener("mousemove", throttledMouseMove);
+      document.documentElement.removeEventListener("mouseleave", hideOnLeave);
+      document.removeEventListener("mouseout", hideOnMouseOut);
+      delete document.documentElement.dataset.smoothCursor;
       document.body.style.cursor = "auto";
       if (rafId) cancelAnimationFrame(rafId);
     };
@@ -190,6 +215,7 @@ export function SmoothCursor({
 
   return (
     <motion.div
+      aria-hidden="true"
       style={{
         position: "fixed",
         left: cursorX,
@@ -202,8 +228,8 @@ export function SmoothCursor({
         pointerEvents: "none",
         willChange: "transform",
       }}
-      initial={{ scale: 0 }}
-      animate={{ scale: 1 }}
+      initial={{ scale: 0, opacity: 0 }}
+      animate={{ scale: 1, opacity: isVisible ? 1 : 0 }}
       transition={{
         type: "spring",
         stiffness: 400,
