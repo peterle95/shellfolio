@@ -22,11 +22,10 @@ const DefaultCursorSVG: FC = () => {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      width={50}
-      height={54}
+      width={25}
+      height={27}
       viewBox="0 0 50 54"
       fill="none"
-      style={{ scale: 0.5 }}
     >
       <g filter="url(#filter0_d_91_7928)">
         <path
@@ -236,8 +235,15 @@ export function SmoothCursor({
         position: "fixed",
         left: cursorX,
         top: cursorY,
-        translateX: "-50%",
-        translateY: "-50%",
+        // Anchor the arrow's tip (marker at viewBox x25.46/50, y3.5/54) on
+        // the mouse point — the browser's click hotspot — instead of its
+        // center, and pivot rotation/scale there so the tip stays put at
+        // any angle. Centering put the hotspot ~12px inside the arrow body,
+        // so clicks landed below where the tip aimed.
+        originX: 0.5092,
+        originY: 0.0648,
+        translateX: "-50.92%",
+        translateY: "-6.48%",
         rotate: rotation,
         scale: scale,
         zIndex: 100,

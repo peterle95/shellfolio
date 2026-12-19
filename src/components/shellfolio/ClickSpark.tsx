@@ -418,11 +418,11 @@ const ClickSpark = forwardRef<ClickSparkHandle, ClickSparkProps>(
         if (!raf) raf = requestAnimationFrame(frame);
       };
 
-      // SmoothCursor centers its arrow on the hotspot, so bursting at the raw
-      // click point fires underneath the arrow body. When it's visible, burst
-      // at its rendered tip instead — the marker's rect already includes
-      // rotation, scale and spring lag. Hidden/absent (native-cursor zones,
-      // touch, custom cursor) falls back to the raw click point.
+      // The smooth cursor's tip sits on the hotspot, but its springs lag the
+      // raw mouse point mid-motion. When it's visible, burst at its rendered
+      // tip instead — the marker's rect already includes rotation, scale and
+      // spring lag. Hidden/absent (native-cursor zones, touch, custom
+      // cursor) falls back to the raw click point.
       const renderedTip = () => {
         const tip = document.querySelector('[data-smooth-cursor-tip]');
         if (!tip || tip.closest('[data-smooth-cursor-visible="false"]')) return null;
